@@ -3,6 +3,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const { createClient } = require("redis");
 const { Client } = require("pg");
+const os = require("os");
 //----------------------
 
 //init app
@@ -48,7 +49,9 @@ connectionPostgres();
 app.get("/", async (req, res) => {
   try {
     await redisClient.set("products", "products....");
-    res.send("<h1>Hello Docker! test hi</h1>");
+    console.log(`traffic from ${os.hostname}`);
+    console.log(`traffic from ${os.hostname()}`);
+    res.send("<h1>Hello Docker!</h1>");
   } catch (err) {
     res.status(500).send("something went wrong..");
   }

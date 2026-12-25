@@ -1,14 +1,38 @@
 services:
   node-app:
-    container_name: express-node-app-container
-    ports:
-      - "4000:4000"
+    image: sherift866/express-node-app
     env_file:
       - ./.env
     depends_on:
       - mongo
       - redis
       - postgres
+
+    deploy:
+      replicas: 3
+
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512m
+
+        reservations:
+          cpus: "0.25"
+          memory: 256m
+
+      restart_policy:
+        condition: on-failure
+
+      update_config:
+        parallelism: 2
+        delay: 10s
+        order: stop-first
+
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+        order: stop-first
+
   mongo:
     image: mongo
     restart: always
@@ -26,7 +50,7 @@ services:
       - 8081:8081
     environment:
       ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
-      ME_CONFIG_BASICAUTH_ENABLED: true
+      ME_CONFIG_BASICAUTH_ENABLED: "true"
       ME_CONFIG_BASICAUTH_USERNAME: mongoexpressuser
       ME_CONFIG_BASICAUTH_PASSWORD: mongoexpresspass
 
@@ -37,7 +61,7 @@ services:
   nginx:
     image: nginx:stable-alpine
     ports:
-      - "8082:80"
+      - "80:80"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
@@ -54,6 +78,12 @@ services:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: example
       POSTGRES_DB: mydatabase
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   mongo-db:
